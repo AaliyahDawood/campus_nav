@@ -6,31 +6,30 @@
   <title>Apex University SmartCampus</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            cRed: { DEFAULT: '#ef4444', 600: '#dc2626' },
-            cBlue: { DEFAULT: '#2563eb', 600: '#1d4ed8' },
-            cGreen: { DEFAULT: '#16a34a', 600: '#15803d' },
-            cBlack: '#09090b',
-            cDarkPaper: '#111115',
-            cDarkCard: '#18181d',
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              cRed: { DEFAULT: '#ef4444', 600: '#dc2626' },
+              cBlue: { DEFAULT: '#2563eb', 600: '#1d4ed8' },
+              cGreen: { DEFAULT: '#16a34a', 600: '#15803d' },
+              cBlack: '#09090b',
+              cDarkPaper: '#111115',
+              cDarkCard: '#18181d',
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            },
           },
         },
-      },
-    };
+      };
+    }
   </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <!-- Client-side QR Code Canvas Fallback -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-  <!-- Three.js 3D Map Engine -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
@@ -43,14 +42,14 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-cBlack text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-slate-950 dark:bg-cBlack text-slate-100 min-h-screen transition-colors duration-200">
 
-  <div id="toastContainer" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none max-w-xs"></div>
+  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 pointer-events-none max-w-xs"></div>
 
-  <!-- AUTH GATE (LOGIN + REGISTRATION + QR CODE FOR PHONE) -->
-  <div id="authModal" class="fixed inset-0 z-50 bg-cBlack/95 backdrop-blur-md overflow-y-auto p-4">
+  <!-- AUTH GATE (LOGIN + REGISTRATION + QR CODE) -->
+  <div id="authModal" class="fixed inset-0 z-50 bg-cBlack/95 overflow-y-auto p-4">
     <div class="min-h-full flex items-center justify-center py-4">
-      <div class="bg-white dark:bg-cDarkCard border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl space-y-5">
+      <div class="bg-cDarkCard border border-slate-800 rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl space-y-5 relative z-10">
 
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -58,22 +57,21 @@
               <i class="fa-solid fa-graduation-cap"></i>
             </div>
             <div>
-              <h1 class="text-lg sm:text-xl font-black tracking-tight">Apex <span class="text-cBlue">SmartCampus</span></h1>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">9-Digit Student ID Portal</p>
+              <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">Apex <span class="text-cBlue">SmartCampus</span></h1>
+              <p class="text-[11px] text-slate-400">9-Digit Student ID Portal</p>
             </div>
           </div>
-          <button type="button" id="themeBtnAuth" class="p-2.5 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-200 dark:border-slate-700 cursor-pointer" title="Toggle Theme">
-            <i class="fa-solid fa-moon dark:hidden"></i>
-            <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+          <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-cDarkPaper border border-slate-700 text-amber-400 cursor-pointer" title="Toggle Theme">
+            <i class="fa-solid fa-sun"></i>
           </button>
         </div>
 
         <!-- Tab Buttons -->
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-cDarkPaper">
-          <button type="button" id="tabLoginBtn" class="py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-cBlue text-white shadow transition cursor-pointer">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-cDarkPaper">
+          <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-cBlue text-white shadow transition cursor-pointer">
             Login
           </button>
-          <button type="button" id="tabRegisterBtn" class="py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 transition cursor-pointer">
+          <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-slate-300 transition cursor-pointer">
             Register
           </button>
         </div>
@@ -81,92 +79,94 @@
         <!-- LOGIN VIEW -->
         <div id="loginPanel" class="space-y-3.5">
           <div>
-            <label for="loginStudentNumber" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+            <label for="loginStudentNumber" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
               Student Number (9 Digits)
             </label>
             <input id="loginStudentNumber" type="text" inputmode="numeric" maxlength="9"
+              oninput="this.value=this.value.replace(/\D/g,'')"
               placeholder="e.g. 260194821"
-              class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cBlue" />
+              class="w-full px-4 py-3 rounded-xl bg-cDarkPaper border border-slate-700 text-white font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cBlue" />
           </div>
           <div>
-            <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+            <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
               Password
             </label>
             <input id="loginPassword" type="password"
               placeholder="Enter your password"
-              class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-cBlue" />
+              class="w-full px-4 py-3 rounded-xl bg-cDarkPaper border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-cBlue" />
           </div>
-          <div id="loginError" class="hidden p-3 rounded-xl bg-cRed/10 border border-cRed/40 text-cRed text-xs font-semibold"></div>
-          <button type="button" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-cBlue hover:bg-cBlue-600 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+          <div id="loginError" class="hidden p-3 rounded-xl bg-cRed/15 border border-cRed/40 text-cRed text-xs font-semibold"></div>
+          <button type="button" id="loginSubmitBtn" onclick="handleLogin()" class="w-full py-3.5 rounded-xl bg-cBlue hover:bg-cBlue-600 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
             Sign In
           </button>
-          <p class="text-[11px] text-center text-slate-500 dark:text-slate-400">
-            No student number yet? Click <button type="button" id="switchToRegLink" class="text-cGreen font-bold underline cursor-pointer">Register</button> above.
-          </p>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+            <span>New student? <button type="button" onclick="switchAuthTab('register')" class="text-cGreen font-bold underline cursor-pointer">Register here</button></span>
+            <button type="button" onclick="quickDemoEnter()" class="text-cBlue font-bold hover:underline cursor-pointer">Quick Demo Login →</button>
+          </div>
         </div>
 
         <!-- REGISTRATION VIEW -->
         <div id="registerPanel" class="hidden space-y-3.5">
           <div>
-            <label for="regFullName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+            <label for="regFullName" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
               Full Name
             </label>
             <input id="regFullName" type="text"
-              placeholder="e.g. Thabo Molefe"
-              class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-cGreen" />
+              placeholder="e.g. Aaliyah Dawood"
+              class="w-full px-4 py-3 rounded-xl bg-cDarkPaper border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-cGreen" />
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label for="regStudentNumber" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              <label for="regStudentNumber" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
                 9-Digit Student Number
               </label>
-              <button type="button" id="autoGenIdBtn" class="text-[11px] font-bold text-cBlue hover:underline cursor-pointer">
+              <button type="button" onclick="generateUnique9DigitId()" class="text-[11px] font-bold text-cBlue hover:underline cursor-pointer">
                 Auto-Generate 9 Digits
               </button>
             </div>
             <input id="regStudentNumber" type="text" inputmode="numeric" maxlength="9"
+              oninput="this.value=this.value.replace(/\D/g,'')"
               placeholder="Exact 9 digits (e.g. 260481920)"
-              class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cGreen" />
+              class="w-full px-4 py-3 rounded-xl bg-cDarkPaper border border-slate-700 text-white font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cGreen" />
           </div>
           <div>
-            <label for="regPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+            <label for="regPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
               Create Password (Min. 4 Characters)
             </label>
             <input id="regPassword" type="password"
               placeholder="Create a password"
-              class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-cGreen" />
+              class="w-full px-4 py-3 rounded-xl bg-cDarkPaper border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-cGreen" />
           </div>
           <div>
-            <label for="regPasswordConfirm" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+            <label for="regPasswordConfirm" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
               Confirm Password
             </label>
             <input id="regPasswordConfirm" type="password"
               placeholder="Repeat password"
-              class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-cGreen" />
+              class="w-full px-4 py-3 rounded-xl bg-cDarkPaper border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-cGreen" />
           </div>
-          <div id="registerError" class="hidden p-3 rounded-xl bg-cRed/10 border border-cRed/40 text-cRed text-xs font-semibold"></div>
-          <button type="button" id="registerSubmitBtn" class="w-full py-3.5 rounded-xl bg-cGreen hover:bg-cGreen-600 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+          <div id="registerError" class="hidden p-3 rounded-xl bg-cRed/15 border border-cRed/40 text-cRed text-xs font-semibold"></div>
+          <button type="button" id="registerSubmitBtn" onclick="handleRegister()" class="w-full py-3.5 rounded-xl bg-cGreen hover:bg-cGreen-600 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
             Register & Enter Portal
           </button>
         </div>
 
-        <!-- QR CODE SECTION (USES qr-code.png IF PRESENT, OTHERWISE AUTO-DRAWS CANVAS QR) -->
-        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center gap-3.5">
+        <!-- QR CODE SECTION (USES qr-code.png IF SAVED IN FOLDER, OTHERWISE AUTO-LOADS SCANNABLE QR) -->
+        <div class="pt-4 border-t border-slate-800 flex items-center gap-3.5">
           <div class="bg-white p-1.5 rounded-xl border border-slate-300 shrink-0 flex items-center justify-center w-24 h-24">
             <img id="authQrImg" src="qr-code.png" alt="Scan to open SmartCampus on phone"
-              onerror="this.classList.add('hidden'); document.getElementById('authQrCanvas').classList.remove('hidden');"
+              onerror="fallbackQrImage(this)"
               class="w-20 h-20 object-contain" />
-            <canvas id="authQrCanvas" width="80" height="80" class="hidden"></canvas>
           </div>
           <div class="text-xs space-y-1 min-w-0">
-            <p class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+            <p class="font-extrabold text-white flex items-center gap-1.5">
               <i class="fa-solid fa-mobile-screen-button text-cBlue"></i>
               <span>Scan to Open on Phone</span>
             </p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+            <p class="text-[11px] text-slate-400 leading-snug">
               Point your phone camera at this QR code to open the clean mobile view.
             </p>
-            <p id="authQrUrlText" class="text-[10px] font-mono truncate text-cBlue"></p>
+            <p id="authQrUrlText" class="text-[10px] font-mono truncate text-cBlue">https://aaliyahdawood.github.io/campus_nav/</p>
           </div>
         </div>
 
@@ -176,12 +176,12 @@
 
   <!-- EMERGENCY SOS MODAL -->
   <div id="emergencyModal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-cDarkCard border-2 border-cRed rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+    <div class="bg-cDarkCard border-2 border-cRed rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <span class="font-black text-sm uppercase text-cRed flex items-center gap-2">
           <i class="fa-solid fa-triangle-exclamation"></i> Emergency Contacts
         </span>
-        <button type="button" id="closeEmergencyBtn" class="p-1.5 rounded-lg bg-slate-100 dark:bg-cDarkPaper cursor-pointer">
+        <button type="button" onclick="document.getElementById('emergencyModal').classList.add('hidden')" class="p-1.5 rounded-lg bg-cDarkPaper cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -189,21 +189,21 @@
         <div class="p-3 rounded-2xl bg-cRed/10 flex items-center justify-between">
           <div>
             <p class="font-bold">Campus Security</p>
-            <p class="text-slate-500">+27 31 555 0199</p>
+            <p class="text-slate-400">+27 31 555 0199</p>
           </div>
           <button type="button" onclick="showToast('🚨 Calling Campus Security...')" class="px-3 py-1.5 rounded-xl bg-cRed text-white font-bold cursor-pointer">Call</button>
         </div>
-        <div class="p-3 rounded-2xl bg-slate-100 dark:bg-cDarkPaper flex items-center justify-between">
+        <div class="p-3 rounded-2xl bg-cDarkPaper flex items-center justify-between">
           <div>
             <p class="font-bold">Student Support</p>
-            <p class="text-slate-500">+27 31 555 0140</p>
+            <p class="text-slate-400">+27 31 555 0140</p>
           </div>
           <button type="button" onclick="showToast('📞 Calling Student Support...')" class="px-3 py-1.5 rounded-xl bg-cBlue text-white font-bold cursor-pointer">Call</button>
         </div>
-        <div class="p-3 rounded-2xl bg-slate-100 dark:bg-cDarkPaper flex items-center justify-between">
+        <div class="p-3 rounded-2xl bg-cDarkPaper flex items-center justify-between">
           <div>
             <p class="font-bold">IT Helpdesk</p>
-            <p class="text-slate-500">+27 31 555 0188</p>
+            <p class="text-slate-400">+27 31 555 0188</p>
           </div>
           <button type="button" onclick="showToast('💻 Calling IT Helpdesk...')" class="px-3 py-1.5 rounded-xl bg-cGreen text-white font-bold cursor-pointer">Call</button>
         </div>
@@ -212,16 +212,16 @@
   </div>
 
   <!-- SIMPLE, UNCLUTTERED MOBILE-FIRST HEADER -->
-  <header class="sticky top-0 z-40 bg-white/95 dark:bg-cDarkCard/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+  <header class="sticky top-0 z-40 bg-cDarkCard/95 backdrop-blur border-b border-slate-800">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <span class="font-black text-base tracking-tight">Smart<span class="text-cBlue">Campus</span></span>
-        <p id="headerStudentMeta" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">Not signed in</p>
+        <span class="font-black text-base tracking-tight text-white">Smart<span class="text-cBlue">Campus</span></span>
+        <p id="headerStudentMeta" class="text-[11px] font-mono text-slate-400 truncate">Not signed in</p>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <select id="sectionDropdown" aria-label="Choose Feature"
-          class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-cBlue cursor-pointer">
+        <select id="sectionDropdown" aria-label="Choose Feature" onchange="switchSection(this.value)"
+          class="px-3 py-2 rounded-xl bg-cDarkPaper border border-slate-700 text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-cBlue cursor-pointer">
           <option value="nav3d">3D Map & Guide</option>
           <option value="chatbot">Campus AI Chat</option>
           <option value="academics">Tasks & Attendance</option>
@@ -229,26 +229,23 @@
         </select>
 
         <div class="relative">
-          <button type="button" id="menuToggleBtn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer">
+          <button type="button" onclick="document.getElementById('quickMenuDropdown').classList.toggle('hidden')" class="px-3 py-2 rounded-xl bg-cDarkPaper border border-slate-700 text-white text-xs font-bold cursor-pointer">
             <i class="fa-solid fa-ellipsis-vertical"></i>
           </button>
-          <div id="quickMenuDropdown" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white dark:bg-cDarkCard border border-slate-200 dark:border-slate-700 shadow-xl p-1.5 z-50 text-xs space-y-1">
-            <button type="button" id="menuAlertBtn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-cDarkPaper font-semibold cursor-pointer">
+          <div id="quickMenuDropdown" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-cDarkCard border border-slate-700 shadow-xl p-1.5 z-50 text-xs space-y-1">
+            <button type="button" onclick="document.getElementById('quickMenuDropdown').classList.add('hidden'); document.getElementById('guideMeBanner').classList.remove('hidden'); showToast('⏰ CSC202 in Lab 2 starts in 9 mins.');" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cDarkPaper font-semibold cursor-pointer">
               Test 10-Min "GUIDE ME"
             </button>
-            <button type="button" id="menuThemeBtn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-cDarkPaper font-semibold cursor-pointer">
-              Light / Dark Theme
-            </button>
-            <button type="button" id="menuLogoutBtn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-cDarkPaper font-semibold cursor-pointer">
+            <button type="button" onclick="document.getElementById('quickMenuDropdown').classList.add('hidden'); logoutStudent();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cDarkPaper font-semibold cursor-pointer">
               Log Out
             </button>
-            <button type="button" id="menuDeleteBtn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cRed/10 text-cRed font-bold cursor-pointer">
+            <button type="button" onclick="document.getElementById('quickMenuDropdown').classList.add('hidden'); deleteCurrentAccount();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cRed/10 text-cRed font-bold cursor-pointer">
               Delete Account
             </button>
           </div>
         </div>
 
-        <button type="button" id="sosHeaderBtn" class="px-3 py-2 rounded-xl bg-cRed text-white text-xs font-extrabold pulse-red cursor-pointer">
+        <button type="button" onclick="document.getElementById('emergencyModal').classList.remove('hidden')" class="px-3 py-2 rounded-xl bg-cRed text-white text-xs font-extrabold pulse-red cursor-pointer">
           SOS
         </button>
       </div>
@@ -264,14 +261,14 @@
         <p class="font-black">Next Class in 9 Mins: CSC202 → Lab 2 (3rd Floor)</p>
         <p class="text-blue-100 text-xs">Tap Guide Me for directions.</p>
       </div>
-      <button type="button" id="guideMeLaunchBtn" class="px-4 py-2.5 rounded-xl bg-cGreen text-white font-black text-xs shrink-0 cursor-pointer">
+      <button type="button" onclick="switchSection('nav3d'); document.getElementById('destLocationSelect').value='Lab 2'; updateRouteGuide();" class="px-4 py-2.5 rounded-xl bg-cGreen text-white font-black text-xs shrink-0 cursor-pointer">
         GUIDE ME
       </button>
     </div>
 
     <!-- 1. 3D MAP & WAYFINDING -->
     <section id="section-nav3d" class="space-y-4">
-      <div class="rounded-3xl bg-white dark:bg-cDarkCard border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="rounded-3xl bg-cDarkCard border border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-base sm:text-lg font-black">3D Campus Map</h2>
           <div class="flex items-center gap-2 text-[11px] font-bold">
@@ -282,21 +279,21 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <select id="floorSelect" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 font-bold">
+          <select id="floorSelect" onchange="update3DScene()" class="px-3 py-2.5 rounded-xl bg-cDarkPaper border border-slate-700 font-bold">
             <option value="all">All Floors</option>
             <option value="0">Ground (Venues 1–5)</option>
             <option value="1">3rd Floor (Labs 1–3, Venues 6–9)</option>
             <option value="2">4th Floor (Venues 10–14, Library)</option>
           </select>
 
-          <select id="startLocationSelect" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 font-bold">
+          <select id="startLocationSelect" onchange="updateRouteGuide()" class="px-3 py-2.5 rounded-xl bg-cDarkPaper border border-slate-700 font-bold">
             <option value="Main Gate">Start: Main Gate (QR-01)</option>
             <option value="Central Lift">Start: Central Lift (QR-02)</option>
             <option value="Student Hub">Start: Student Hub (QR-03)</option>
             <option value="Library">Start: Library (QR-04)</option>
           </select>
 
-          <select id="destLocationSelect" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 font-bold">
+          <select id="destLocationSelect" onchange="updateRouteGuide()" class="px-3 py-2.5 rounded-xl bg-cDarkPaper border border-slate-700 font-bold">
             <option value="Venue 1">To: Venue 1 (Ground)</option>
             <option value="Venue 3">To: Venue 3 (Ground)</option>
             <option value="Lab 1">To: Lab 1 (3rd Floor)</option>
@@ -307,59 +304,61 @@
           </select>
         </div>
 
-        <div id="threeCanvasContainer" class="w-full h-64 sm:h-80 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden"></div>
+        <div id="threeCanvasContainer" class="w-full h-64 sm:h-80 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center text-xs text-slate-400">
+          Loading 3D Campus Map...
+        </div>
 
-        <div id="routeStepsBox" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-cDarkPaper text-xs space-y-1.5"></div>
+        <div id="routeStepsBox" class="p-3.5 rounded-2xl bg-cDarkPaper text-xs space-y-1.5"></div>
       </div>
     </section>
 
     <!-- 2. CAMPUS-ONLY AI CHATBOT -->
     <section id="section-chatbot" class="hidden">
-      <div class="rounded-3xl bg-white dark:bg-cDarkCard border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
+      <div class="rounded-3xl bg-cDarkCard border border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
         <h2 class="text-base sm:text-lg font-black">Campus AI Assistant (Campus Topics Only)</h2>
-        <div id="chatMessages" class="h-72 overflow-y-auto space-y-2.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-cDarkPaper border border-slate-200 dark:border-slate-800 text-xs sm:text-sm">
+        <div id="chatMessages" class="h-72 overflow-y-auto space-y-2.5 p-3.5 rounded-2xl bg-cDarkPaper border border-slate-800 text-xs sm:text-sm">
           <div class="p-3 rounded-2xl bg-cBlue/10 border border-cBlue/25">
             Ask about Venues 1–14, Labs 1–3, registration, library hours, student finance, or campus facilities.
           </div>
         </div>
         <div class="flex gap-2">
           <input id="chatInput" type="text" placeholder="Ask a campus question..."
-            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cBlue" />
-          <button type="button" id="chatSendBtn" class="px-4 py-2.5 rounded-xl bg-cBlue text-white text-xs sm:text-sm font-bold cursor-pointer">Send</button>
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-cDarkPaper border border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cBlue" />
+          <button type="button" onclick="sendChatInput()" class="px-4 py-2.5 rounded-xl bg-cBlue text-white text-xs sm:text-sm font-bold cursor-pointer">Send</button>
         </div>
       </div>
     </section>
 
     <!-- 3. ASSIGNMENTS & ATTENDANCE -->
     <section id="section-academics" class="hidden">
-      <div class="rounded-3xl bg-white dark:bg-cDarkCard border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="rounded-3xl bg-cDarkCard border border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
         <h2 class="text-base sm:text-lg font-black">Assignments & Attendance</h2>
         <div class="grid grid-cols-3 gap-2 text-center text-xs">
-          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-cDarkPaper">
-            <p class="text-slate-500">CSC202</p>
+          <div class="p-3 rounded-2xl bg-cDarkPaper">
+            <p class="text-slate-400">CSC202</p>
             <p class="font-black text-cGreen text-sm">92%</p>
           </div>
-          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-cDarkPaper">
-            <p class="text-slate-500">SEN201</p>
+          <div class="p-3 rounded-2xl bg-cDarkPaper">
+            <p class="text-slate-400">SEN201</p>
             <p class="font-black text-cBlue text-sm">86%</p>
           </div>
-          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-cDarkPaper">
-            <p class="text-slate-500">DAT204</p>
+          <div class="p-3 rounded-2xl bg-cDarkPaper">
+            <p class="text-slate-400">DAT204</p>
             <p class="font-black text-amber-500 text-sm">78%</p>
           </div>
         </div>
 
         <div class="flex gap-2">
           <input id="newTaskInput" type="text" placeholder="New assignment or deadline..."
-            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-cDarkPaper border border-slate-300 dark:border-slate-700 text-xs" />
-          <button type="button" id="addTaskBtn" class="px-4 py-2.5 rounded-xl bg-cBlue text-white text-xs font-bold cursor-pointer">Add</button>
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-cDarkPaper border border-slate-700 text-xs" />
+          <button type="button" onclick="addAssignment()" class="px-4 py-2.5 rounded-xl bg-cBlue text-white text-xs font-bold cursor-pointer">Add</button>
         </div>
 
         <ul id="assignmentList" class="space-y-2 text-xs">
-          <li class="p-3 rounded-xl bg-slate-100 dark:bg-cDarkPaper flex justify-between font-semibold">
+          <li class="p-3 rounded-xl bg-cDarkPaper flex justify-between font-semibold">
             <span>CSC202 Lab Report</span><span class="text-amber-500 font-bold">Due Fri</span>
           </li>
-          <li class="p-3 rounded-xl bg-slate-100 dark:bg-cDarkPaper flex justify-between font-semibold">
+          <li class="p-3 rounded-xl bg-cDarkPaper flex justify-between font-semibold">
             <span>SEN201 Sprint Demo</span><span class="text-cGreen font-bold">Due Mon</span>
           </li>
         </ul>
@@ -368,26 +367,26 @@
 
     <!-- 4. GROUPS, RIDES & LOST/FOUND -->
     <section id="section-community" class="hidden">
-      <div class="rounded-3xl bg-white dark:bg-cDarkCard border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3 text-xs">
+      <div class="rounded-3xl bg-cDarkCard border border-slate-800 p-4 sm:p-5 shadow-sm space-y-3 text-xs">
         <h2 class="text-base sm:text-lg font-black">Student Hub</h2>
-        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-cDarkPaper flex items-center justify-between gap-2">
+        <div class="p-3.5 rounded-2xl bg-cDarkPaper flex items-center justify-between gap-2">
           <div>
             <p class="font-bold">Study Group: OS & Databases</p>
-            <p class="text-slate-500">4th Floor Library • Thu 14:00</p>
+            <p class="text-slate-400">4th Floor Library • Thu 14:00</p>
           </div>
           <button type="button" onclick="showToast('📚 Joined study group!')" class="px-3 py-2 rounded-xl bg-cGreen text-white font-bold cursor-pointer">Join</button>
         </div>
-        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-cDarkPaper flex items-center justify-between gap-2">
+        <div class="p-3.5 rounded-2xl bg-cDarkPaper flex items-center justify-between gap-2">
           <div>
             <p class="font-bold">Carpool: Main Gate → City Centre</p>
-            <p class="text-slate-500">2 seats left • Today 16:30</p>
+            <p class="text-slate-400">2 seats left • Today 16:30</p>
           </div>
           <button type="button" onclick="showToast('🚗 Seat requested!')" class="px-3 py-2 rounded-xl bg-cBlue text-white font-bold cursor-pointer">Request</button>
         </div>
-        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-cDarkPaper flex items-center justify-between gap-2">
+        <div class="p-3.5 rounded-2xl bg-cDarkPaper flex items-center justify-between gap-2">
           <div>
             <p class="font-bold">Lost & Found: Black Laptop Sleeve</p>
-            <p class="text-slate-500">Found near Lab 1 (3rd Floor)</p>
+            <p class="text-slate-400">Found near Lab 1 (3rd Floor)</p>
           </div>
           <button type="button" onclick="showToast('🔍 Security notified!')" class="px-3 py-2 rounded-xl bg-slate-800 text-white font-bold cursor-pointer">Claim</button>
         </div>
@@ -397,41 +396,37 @@
   </main>
 
   <script>
-    // Safe Storage Wrapper (works in sandboxed iframes AND GitHub Pages)
+    const LIVE_GITHUB_URL = 'https://aaliyahdawood.github.io/campus_nav/';
+    const DB_KEY = 'apex_university_students_db_v3';
+    const SESSION_KEY = 'apex_university_active_session_v3';
+
+    function fallbackQrImage(img) {
+      if (img.dataset.fallbackDone) return;
+      img.dataset.fallbackDone = '1';
+      img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(LIVE_GITHUB_URL);
+    }
+
     const memoryFallback = {};
     const safeStorage = {
       getItem: function (key) {
-        try {
-          return window.localStorage.getItem(key);
-        } catch (e) {
-          return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
-        }
+        try { return window.localStorage.getItem(key); }
+        catch (e) { return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null; }
       },
       setItem: function (key, value) {
         memoryFallback[key] = String(value);
-        try {
-          window.localStorage.setItem(key, String(value));
-        } catch (e) {}
+        try { window.localStorage.setItem(key, String(value)); } catch (e) {}
       },
       removeItem: function (key) {
         delete memoryFallback[key];
-        try {
-          window.localStorage.removeItem(key);
-        } catch (e) {}
+        try { window.localStorage.removeItem(key); } catch (e) {}
       }
     };
-
-    const DB_KEY = 'apex_university_students_db_v2';
-    const SESSION_KEY = 'apex_university_active_session_v2';
-    const LIVE_GITHUB_URL = 'https://aaliyahdawood.github.io/campus_nav/';
 
     function getStudentsDb() {
       try {
         const raw = safeStorage.getItem(DB_KEY);
         return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+      } catch (e) { return {}; }
     }
 
     function saveStudentsDb(db) {
@@ -445,11 +440,11 @@
 
       document.getElementById('tabLoginBtn').className = isLogin
         ? 'py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-cBlue text-white shadow transition cursor-pointer'
-        : 'py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 transition cursor-pointer';
+        : 'py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-slate-300 transition cursor-pointer';
 
       document.getElementById('tabRegisterBtn').className = !isLogin
         ? 'py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-cGreen text-white shadow transition cursor-pointer'
-        : 'py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 transition cursor-pointer';
+        : 'py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-slate-300 transition cursor-pointer';
 
       document.getElementById('loginError').classList.add('hidden');
       document.getElementById('registerError').classList.add('hidden');
@@ -500,12 +495,7 @@
         return;
       }
 
-      db[studentNum] = {
-        fullName: fullName,
-        studentNumber: studentNum,
-        password: password,
-        createdAt: new Date().toISOString(),
-      };
+      db[studentNum] = { fullName: fullName, studentNumber: studentNum, password: password };
       saveStudentsDb(db);
       errEl.classList.add('hidden');
       activateSession(studentNum);
@@ -518,7 +508,7 @@
       const errEl = document.getElementById('loginError');
 
       if (!/^\d{9}$/.test(studentNum)) {
-        errEl.textContent = 'Enter a valid 9-digit student number.';
+        errEl.textContent = 'Enter a valid 9-digit student number (or click Register above).';
         errEl.classList.remove('hidden');
         return;
       }
@@ -527,7 +517,7 @@
       const account = db[studentNum];
 
       if (!account || account.password !== password) {
-        errEl.textContent = 'Invalid 9-digit student number or password. Click Register first if new.';
+        errEl.textContent = 'Account not found or wrong password. Click Register above to create your 9-digit ID first.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -535,6 +525,17 @@
       errEl.classList.add('hidden');
       activateSession(studentNum);
       showToast('👋 Welcome, ' + account.fullName);
+    }
+
+    function quickDemoEnter() {
+      const demoId = '260194821';
+      const db = getStudentsDb();
+      if (!db[demoId]) {
+        db[demoId] = { fullName: 'Aaliyah Dawood', studentNumber: demoId, password: 'demo' };
+        saveStudentsDb(db);
+      }
+      activateSession(demoId);
+      showToast('👋 Signed in as Demo Student #' + demoId);
     }
 
     function activateSession(studentNum) {
@@ -551,4 +552,195 @@
     function logoutStudent() {
       safeStorage.removeItem(SESSION_KEY);
       document.getElementById('loginPassword').value = '';
-      document.getElementById('header
+      document.getElementById('headerStudentMeta').textContent = 'Not signed in';
+      document.getElementById('authModal').classList.remove('hidden');
+      switchAuthTab('login');
+      showToast('Logged out.');
+    }
+
+    function deleteCurrentAccount() {
+      const activeId = safeStorage.getItem(SESSION_KEY);
+      if (!activeId) return;
+      const db = getStudentsDb();
+      delete db[activeId];
+      saveStudentsDb(db);
+      safeStorage.removeItem(SESSION_KEY);
+      document.getElementById('loginStudentNumber').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('headerStudentMeta').textContent = 'Not signed in';
+      document.getElementById('authModal').classList.remove('hidden');
+      switchAuthTab('register');
+      showToast('🗑️ Account #' + activeId + ' deleted.');
+    }
+
+    function switchSection(sectionId) {
+      ['nav3d', 'chatbot', 'academics', 'community'].forEach(function (id) {
+        const el = document.getElementById('section-' + id);
+        if (el) el.classList.toggle('hidden', id !== sectionId);
+      });
+      const dd = document.getElementById('sectionDropdown');
+      if (dd && dd.value !== sectionId) dd.value = sectionId;
+      if (sectionId === 'nav3d') {
+        init3DCampusIfNeeded();
+        updateRouteGuide();
+      }
+    }
+
+    const venueGuide = {
+      'Venue 1': 'Ground Floor (Quiet) — Walk West from entrance; Venue 1 is on the left.',
+      'Venue 3': 'Ground Floor (Moderate) — Pass Central Lift toward South Wing; Venue 3 is on the right.',
+      'Lab 1': '3rd Floor (Moderate) — Take Central Lift to Floor 3, turn left to Lab 1.',
+      'Lab 2': '3rd Floor (Busy) — Take Central Lift to Floor 3, follow corridor past Lab 1 to Lab 2.',
+      'Lab 3': '3rd Floor (Quiet) — Take Central Lift to Floor 3, walk East to Lab 3.',
+      'Venue 10': '4th Floor (Quiet) — Take Lift to Floor 4, turn left to North Lecture Wing.',
+      'Library': '4th Floor (Busy) — Take Lift or stairs to Floor 4; Main Library is ahead.',
+    };
+
+    function updateRouteGuide() {
+      const start = document.getElementById('startLocationSelect').value;
+      const dest = document.getElementById('destLocationSelect').value;
+      document.getElementById('routeStepsBox').innerHTML =
+        '<p class="font-extrabold text-cBlue">' + start + ' → ' + dest + '</p>' +
+        '<p class="text-slate-300 mt-1">' + (venueGuide[dest] || 'Follow campus signs.') + '</p>';
+    }
+
+    let threeInit = false;
+    let scene, camera, renderer, controls, floorGroups = [];
+
+    function init3DCampusIfNeeded() {
+      if (threeInit) return;
+      const container = document.getElementById('threeCanvasContainer');
+      if (!container || typeof THREE === 'undefined') return;
+      threeInit = true;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x09090b);
+
+      const w = container.clientWidth || 400;
+      const h = container.clientHeight || 280;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+      camera.position.set(15, 13, 17);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      if (typeof THREE.OrbitControls !== 'undefined') {
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+      }
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const light = new THREE.DirectionalLight(0xffffff, 0.85);
+      light.position.set(10, 20, 12);
+      scene.add(light);
+
+      const floors = [
+        { y: 0, slab: 0x1e293b, heat: 0x16a34a },
+        { y: 4, slab: 0x1e3a8a, heat: 0xef4444 },
+        { y: 8, slab: 0x334155, heat: 0xeab308 },
+      ];
+
+      floors.forEach(function (f, idx) {
+        const grp = new THREE.Group();
+        const slab = new THREE.Mesh(
+          new THREE.BoxGeometry(13, 0.35, 9),
+          new THREE.MeshStandardMaterial({ color: f.slab })
+        );
+        slab.position.set(0, f.y, 0);
+        grp.add(slab);
+
+        [-4, 0, 4].forEach(function (x, i) {
+          const block = new THREE.Mesh(
+            new THREE.BoxGeometry(2.4, 1.3, 2.2),
+            new THREE.MeshStandardMaterial({ color: i === 1 ? f.heat : 0x3b82f6 })
+          );
+          block.position.set(x, f.y + 0.85, idx % 2 === 0 ? -2 : 2);
+          grp.add(block);
+        });
+
+        scene.add(grp);
+        floorGroups.push(grp);
+      });
+
+      function renderLoop() {
+        requestAnimationFrame(renderLoop);
+        if (controls) controls.update();
+        renderer.render(scene, camera);
+      }
+      renderLoop();
+    }
+
+    function update3DScene() {
+      const val = document.getElementById('floorSelect').value;
+      floorGroups.forEach(function (grp, idx) {
+        grp.visible = val === 'all' || Number(val) === idx;
+      });
+    }
+
+    function sendChatInput() {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+
+      const box = document.getElementById('chatMessages');
+      box.innerHTML += '<div class="p-2.5 rounded-2xl bg-slate-800 ml-auto max-w-[85%]">' + escapeHtml(q) + '</div>';
+
+      const low = q.toLowerCase();
+      let ans = 'I can only answer campus questions about Venues 1–14, Labs 1–3, registration, library hours, student finance, and campus facilities.';
+      if (low.includes('lab') || low.includes('venue')) {
+        ans = 'Ground Floor has Venues 1–5. 3rd Floor has Labs 1–3 and Venues 6–9. 4th Floor has Venues 10–14 and the Main Library.';
+      } else if (low.includes('library')) {
+        ans = 'Main Library (4th Floor) is open Mon–Fri 07:30–20:00 and Sat 08:30–14:00.';
+      } else if (low.includes('finance') || low.includes('register')) {
+        ans = 'Student Finance & Registration desk is open Mon–Fri 08:00–16:00 on the Ground Floor.';
+      }
+
+      box.innerHTML += '<div class="p-3 rounded-2xl bg-cBlue/10 border border-cBlue/25 max-w-[85%]">' + ans + '</div>';
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function addAssignment() {
+      const input = document.getElementById('newTaskInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const ul = document.getElementById('assignmentList');
+      const li = document.createElement('li');
+      li.className = 'p-3 rounded-xl bg-cDarkPaper flex justify-between font-semibold';
+      li.innerHTML = '<span>' + escapeHtml(val) + '</span><span class="text-cBlue font-bold">New</span>';
+      ul.prepend(li);
+      input.value = '';
+      showToast('📌 Task added.');
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, function (m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const d = document.createElement('div');
+      d.className = 'px-4 py-2.5 rounded-2xl bg-cDarkCard text-white border border-slate-700 shadow-xl text-xs font-bold pointer-events-auto';
+      d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(function () { d.remove(); }, 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      const savedSession = safeStorage.getItem(SESSION_KEY);
+      const db = getStudentsDb();
+      if (savedSession && db[savedSession]) {
+        activateSession(savedSession);
+      }
+    });
+  </script>
+</body>
+</html>
